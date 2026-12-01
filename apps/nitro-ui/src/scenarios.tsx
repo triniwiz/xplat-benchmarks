@@ -1,6 +1,6 @@
-import { createContext, memo, useContext, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, memo, useContext, useLayoutEffect, useMemo, useRef } from 'react';
 import { Text, View, type ViewRef } from 'nitro-ui-renderer';
-import { sentinelLayout, setMutator } from './bench';
+import { createStore, sentinelLayout, setMutator, useStore } from './bench';
 import type { Card, CardsData, ChainData, DashboardData, TextFlowData, TilesData, TreeData, TreeNode as Node } from './shared/generate';
 import { colors, fontSizes, palette } from './shared/tokens';
 import { barLayouts, bg, bgl, chipStyle, dotStyle, l, lh, s, tileStyle, tnRestyledStyle, tnStyle, v1Style } from './styles';
@@ -79,19 +79,17 @@ const TreeNode = memo(function TreeNode({ node, inRow }: { node: Node; inRow: bo
 });
 
 export function Tree({ data }: { data: TreeData }) {
-  const [state, setState] = useState<{ restyled: boolean; width: '100%' | '80%'; gen: number }>({
-    restyled: false,
-    width: '100%',
-    gen: 0,
-  });
+  const store = useMemo(
+    () => createStore<{ restyled: boolean; width: '100%' | '80%'; gen: number }>({ restyled: false, width: '100%', gen: 0 }),
+    [data],
+  );
+  const state = useStore(store);
   useMutator((name) => {
-    setState((prev) => {
-      if (name === 'shrink') return { ...prev, width: '80%', gen: prev.gen + 1 };
-      if (name === 'grow') return { ...prev, width: '100%', gen: prev.gen + 1 };
-      if (name === 'restyle') return { ...prev, restyled: true, gen: prev.gen + 1 };
-      if (name === 'restore') return { ...prev, restyled: false, gen: prev.gen + 1 };
-      return prev;
-    });
+    const prev = store.get();
+    if (name === 'shrink') store.set({ ...prev, width: '80%', gen: prev.gen + 1 });
+    else if (name === 'grow') store.set({ ...prev, width: '100%', gen: prev.gen + 1 });
+    else if (name === 'restyle') store.set({ ...prev, restyled: true, gen: prev.gen + 1 });
+    else if (name === 'restore') store.set({ ...prev, restyled: false, gen: prev.gen + 1 });
   });
   return (
     <View>
@@ -106,8 +104,12 @@ export function Tree({ data }: { data: TreeData }) {
 }
 
 export function Tiles({ data }: { data: TilesData }) {
-  const [state, setState] = useState<{ inserted: boolean; gen: number }>({ inserted: false, gen: 0 });
-  useMutator((name) => setState((prev) => ({ inserted: name === 'insert', gen: prev.gen + 1 })));
+  const store = useMemo(() => createStore<{ inserted: boolean; gen: number }>({ inserted: false, gen: 0 }), [data]);
+  const state = useStore(store);
+  useMutator((name) => {
+    const prev = store.get();
+    store.set({ inserted: name === 'insert', gen: prev.gen + 1 });
+  });
   const tiles = state.inserted ? [...data.insert, ...data.tiles] : data.tiles;
   return (
     <View>
