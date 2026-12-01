@@ -35,10 +35,9 @@ function ChainLevel({ data, level }: { data: ChainData; level: number }) {
   }
   const c = level % palette.length;
   return (
-    <View layout={l.chainBorder} style={bg[c]}>
-      <View layout={l.chainInner} style={bgl[c]}>
-        <ChainLevel data={data} level={level + 1} />
-      </View>
+    <View layout={level === 0 ? l.chainRoot : l.chainLevel} style={bgl[c]}>
+      <View layout={l.chainEdge} style={bg[c]} />
+      <ChainLevel data={data} level={level + 1} />
     </View>
   );
 }

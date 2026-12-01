@@ -39,9 +39,10 @@ export const l = {
   homeLabel: { flex: 1 },
   homeBtn: { paddingVertical: 4, paddingHorizontal: 10, marginLeft: 4, overflow: 'hidden' },
 
-  chainBorder: { paddingLeft: 1 },
-  chainInner: { paddingTop: 1, paddingBottom: 1, paddingLeft: 1 },
-  chainLabel: { padding: 4 },
+  chainRoot: { flexDirection: 'row' },
+  chainLevel: { flex: 1, flexDirection: 'row', marginTop: 1, marginBottom: 1, marginLeft: 1 },
+  chainEdge: { width: 1 },
+  chainLabel: { flex: 1, marginTop: 1, marginBottom: 1, marginLeft: 1, padding: 4 },
 
   treeFull: { width: '100%' },
   treeShrunk: { width: '80%' },
