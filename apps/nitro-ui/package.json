@@ -1,0 +1,26 @@
+{
+  "name": "xplatbench-nitro-ui",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "Modules/*"
+  ],
+  "scripts": {
+    "postinstall": "nitro-ui prepare",
+    "start": "nitro-ui start",
+    "android": "nitro-ui android",
+    "ios": "nitro-ui ios",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "app-benchbridge": "workspace:*",
+    "nitro-ui-cli": "0.2.0",
+    "nitro-ui-core": "0.2.0",
+    "nitro-ui-renderer": "0.2.0",
+    "react": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "typescript": "7.0.2"
+  }
+}

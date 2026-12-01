@@ -41,3 +41,11 @@ apps/nsh/hosts/android/app/build/
 apps/nsh/hosts/android/app/libs/
 apps/nsh/hosts/android/app/src/main/assets/
 apps/nsh/hosts/android/local.properties
+
+# NitroUI
+apps/nitro-ui/.nitro/
+apps/nitro-ui/Modules/*/nitrogen/generated/
+apps/nitro-ui/android/.gradle/
+apps/nitro-ui/android/build/
+apps/nitro-ui/android/app/build/
+apps/nitro-ui/android/local.properties

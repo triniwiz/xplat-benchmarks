@@ -71,6 +71,11 @@ function steps(app: AppDef, platform: Platform, apkOut: string): { steps: Step[]
       steps: [{ cwd: dir, cmd: 'node', args: ['scripts/build-android.mjs', apkOut] }],
     };
   }
+  if (app.id === 'nitro-ui') {
+    return {
+      steps: [{ cwd: dir, cmd: 'node', args: ['scripts/build-android.mjs', apkOut] }],
+    };
+  }
   throw new Error(`No build recipe for ${app.id}`);
 }
 
