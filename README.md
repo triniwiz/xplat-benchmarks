@@ -7,6 +7,7 @@ This repo benchmarks layout performance and CSS support on deep and heavy layout
 | `ns-core` | NativeScript Core with plain layouts (StackLayout, GridLayout, FlexboxLayout) and core CSS | running |
 | `ns-core-compiled` | NativeScript Core compiled to native Kotlin/Swift with [`@nstudio/nativescript-compiler`](https://www.npmjs.com/package/@nstudio/nativescript-compiler) (no JS runtime) | running |
 | `ns-core-mason` | NativeScript Core with [`@triniwiz/nativescript-masonkit`](https://github.com/triniwiz/nativescript-mason), Mason-native (Mason root, Scroll, Ul) | running |
+| `ns-core-mason-compiled` | NativeScript Core + Mason compiled to native Kotlin/Swift with [`@nstudio/nativescript-compiler`](https://www.npmjs.com/package/@nstudio/nativescript-compiler) (no JS runtime) | running |
 | `ns-angular-mason` | NativeScript Angular 22 (zoneless, OnPush) + Mason | running |
 | `ns-vue-mason` | nativescript-vue 3 + Mason | running |
 | `ns-react-mason` | NativeScript React 19 (`@nativescript-community/react`, dominative) + Mason | running |

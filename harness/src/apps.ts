@@ -63,6 +63,20 @@ export const APPS: readonly AppDef[] = [
     notes: MASON_NOTES,
   },
   {
+    id: 'ns-core-mason-compiled',
+    title: 'NativeScript Core + Mason (Compiled)',
+    dir: 'apps/ns-core-mason-compiled',
+    sharedDir: 'apps/ns-core-mason-compiled/app/shared',
+    extraShared: [{ from: 'apps/ns-common', to: 'apps/ns-core-mason-compiled/app/ns-common' }],
+    paletteCss: true,
+    bundleId: { ios: 'org.xplatbench.nscoremasoncompiled', android: 'org.xplatbench.nscoremasoncompiled' },
+    androidActivity: NS_ACTIVITY,
+    notes: [
+      'Compiled NativeScript Core + Mason (`@nstudio/nativescript-compiler`): compiles the `ns-core-mason` TypeScript, CSS, and `@triniwiz/nativescript-masonkit` plugin to native Kotlin/Swift with no JS runtime.',
+      ...MASON_NOTES,
+    ],
+  },
+  {
     id: 'ns-core-mason-perf',
     title: 'NativeScript Core + Mason (local build)',
     dir: 'apps/ns-core-mason-perf',
