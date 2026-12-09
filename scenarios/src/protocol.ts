@@ -13,6 +13,7 @@ export type AppId =
   | 'ns-core'
   | 'ns-core-compiled'
   | 'ns-core-mason'
+  | 'ns-core-mason-compiled'
   | 'ns-core-mason-perf'
   | 'ns-angular-mason'
   | 'ns-vue-mason'
