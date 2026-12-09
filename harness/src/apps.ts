@@ -38,6 +38,20 @@ export const APPS: readonly AppDef[] = [
     notes: ['styled-cards v5: core does not clip children to border-radius (overflow: hidden unsupported).'],
   },
   {
+    id: 'ns-core-compiled',
+    title: 'NativeScript Core (Compiled)',
+    dir: 'apps/ns-core-compiled',
+    sharedDir: 'apps/ns-core-compiled/app/shared',
+    extraShared: [{ from: 'apps/ns-common', to: 'apps/ns-core-compiled/app/ns-common' }],
+    paletteCss: true,
+    bundleId: { ios: 'org.xplatbench.nscorecompiled', android: 'org.xplatbench.nscorecompiled' },
+    androidActivity: NS_ACTIVITY,
+    notes: [
+      'Compiled NativeScript Core (`@nstudio/nativescript-compiler`): compiles the exact same `ns-core` TypeScript and CSS to native Kotlin/Swift with no JS runtime.',
+      'styled-cards v5: core does not clip children to border-radius (overflow: hidden unsupported).',
+    ],
+  },
+  {
     id: 'ns-core-mason',
     title: 'NativeScript Core + Mason',
     dir: 'apps/ns-core-mason',

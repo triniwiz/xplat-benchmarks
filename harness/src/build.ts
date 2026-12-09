@@ -8,7 +8,14 @@ import { ROOT } from './paths';
 
 export const BUILD_DIR = join(ROOT, 'build');
 
-const ANDROID_HOME = process.env.ANDROID_HOME ?? join(homedir(), 'Library', 'Android', 'sdk');
+const ANDROID_HOME =
+  process.env.ANDROID_HOME ??
+  process.env.ANDROID_SDK_ROOT ??
+  (process.platform === 'win32'
+    ? join(homedir(), 'AppData', 'Local', 'Android', 'Sdk')
+    : process.platform === 'linux'
+      ? join(homedir(), 'Android', 'Sdk')
+      : join(homedir(), 'Library', 'Android', 'sdk'));
 
 const DEBUG_KEYSTORE = [
   '--key-store-path', join(homedir(), '.android', 'debug.keystore'),
@@ -26,6 +33,11 @@ interface Step {
 function steps(app: AppDef, platform: Platform, apkOut: string): { steps: Step[]; artifact?: string } {
   const dir = join(ROOT, app.dir);
   if (platform !== 'android') throw new Error('bench build: only --platform android is implemented so far');
+  if (app.id === 'ns-core-compiled') {
+    return {
+      steps: [{ cwd: dir, cmd: 'node', args: ['scripts/build-android.mjs', apkOut] }],
+    };
+  }
   if (app.id.startsWith('ns-')) {
     return {
       steps: [{ cwd: dir, cmd: 'ns', args: ['build', 'android', '--release', ...DEBUG_KEYSTORE, '--copy-to', apkOut] }],
@@ -83,7 +95,11 @@ function exec(step: Step, logPath: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const log = createWriteStream(logPath, { flags: 'a' });
     log.write(`\n$ (cd ${step.cwd} && ${step.cmd} ${step.args.join(' ')})\n`);
-    const child = spawn(step.cmd, step.args, { cwd: step.cwd, env: { ...process.env, ANDROID_HOME } });
+    const child = spawn(step.cmd, step.args, {
+      cwd: step.cwd,
+      shell: process.platform === 'win32' && step.cmd !== 'node',
+      env: { ...process.env, ANDROID_HOME },
+    });
     child.stdout.pipe(log, { end: false });
     child.stderr.pipe(log, { end: false });
     child.on('error', reject);

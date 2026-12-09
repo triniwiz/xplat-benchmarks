@@ -8,7 +8,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 UDID="${1:?usage: scripts/build-ios.sh <simulator-or-device-udid> [app ...]}"; shift || true
 APPS=("$@")
 if [ ${#APPS[@]} -eq 0 ]; then
-  APPS=(ns-core ns-core-mason ns-angular-mason ns-vue-mason ns-react-mason ns-svelte-mason ns-solid-mason
+  APPS=(ns-core ns-core-compiled ns-core-mason ns-angular-mason ns-vue-mason ns-react-mason ns-svelte-mason ns-solid-mason
         react-native lynx native-ios native-ios-swiftui native-ios-mason)
 fi
 if xcrun simctl list devices | grep -q "$UDID"; then
@@ -33,6 +33,17 @@ xcode_app() { # <workspace> <scheme> <log> -> prints the built .app
 
 build_one() { # <app> <log> <dest> -> prints the built .app
   case "$1" in
+    ns-core-compiled)
+      rm -rf "$3"
+      if [ "$DEVICE" = 1 ]; then
+        (cd "$ROOT/apps/$1" && ([ -d node_modules ] || npm install --no-audit --no-fund) &&
+          node node_modules/@nstudio/nativescript-compiler/bin/ns-compiled.js . --platform ios --out platforms/compiled/ios --bundle org.xplatbench.nscorecompiled --build --for-device --team-id "$TEAM" > "$2" 2>&1) &&
+          find "$ROOT/apps/$1/platforms/compiled/ios" -path '*.xcarchive/Products/Applications/*.app' -maxdepth 4 | head -1
+      else
+        (cd "$ROOT/apps/$1" && ([ -d node_modules ] || npm install --no-audit --no-fund) &&
+          node node_modules/@nstudio/nativescript-compiler/bin/ns-compiled.js . --platform ios --out platforms/compiled/ios --bundle org.xplatbench.nscorecompiled --build > "$2" 2>&1) &&
+          find "$ROOT/apps/$1/platforms/compiled/ios/build/Build/Products/Release-iphonesimulator" -maxdepth 1 -name '*.app' | head -1
+      fi ;;
     ns-*)
       rm -rf "$3"
       if [ "$DEVICE" = 1 ]; then

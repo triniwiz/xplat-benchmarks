@@ -5,6 +5,7 @@ This repo benchmarks layout performance and CSS support on deep and heavy layout
 | App | Stack | Status |
 |---|---|---|
 | `ns-core` | NativeScript Core with plain layouts (StackLayout, GridLayout, FlexboxLayout) and core CSS | running |
+| `ns-core-compiled` | NativeScript Core compiled to native Kotlin/Swift with [`@nstudio/nativescript-compiler`](https://www.npmjs.com/package/@nstudio/nativescript-compiler) (no JS runtime) | running |
 | `ns-core-mason` | NativeScript Core with [`@triniwiz/nativescript-masonkit`](https://github.com/triniwiz/nativescript-mason), Mason-native (Mason root, Scroll, Ul) | running |
 | `ns-angular-mason` | NativeScript Angular 22 (zoneless, OnPush) + Mason | running |
 | `ns-vue-mason` | nativescript-vue 3 + Mason | running |
@@ -83,7 +84,7 @@ Every app runs the same runner, [scenarios/src/runner.ts](scenarios/src/runner.t
 
 Requirements:
 - Node 22 or later, Xcode with an iOS simulator, the Android SDK and a JDK 17.
-- The NativeScript CLI (`ns`) for the NativeScript apps, CocoaPods for React Native and Lynx on iOS.
+- The NativeScript CLI (`ns`) for the NativeScript apps, CocoaPods for React Native and Lynx on iOS. `ns-core-compiled` builds with its local `@nstudio/nativescript-compiler` (`ns-compiled`) dependency (plus JDK 17 + Android SDK for Android, or Xcode for iOS).
 - The Native Shell CLI (`nsh`, [install](https://nsh.dev)) for `nsh`. Its build finds the install through `nsh` on `PATH`, or `NSH_HOME`.
 - The DartNative CLI (`dn`) and a licence key for `dartnative` ([setup](apps/dartnative/README.md#setup)).
 - For `whisker`: Rust with the `aarch64-linux-android` target, the Whisker CLI (`cargo install whisker-cli --version 0.18.0`), and NDK 27.1 (or another NDK whisker-build 0.18 accepts) in the Android SDK. On Windows also `cargo-ndk`, because the build script compiles the Rust library itself there (`whisker build-android` 0.18 cannot find the NDK tools on Windows). The app needs Android 12 or later.
