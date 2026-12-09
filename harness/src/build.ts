@@ -66,7 +66,7 @@ function steps(app: AppDef, platform: Platform, apkOut: string): { steps: Step[]
       steps: [{ cwd: dir, cmd: 'scripts/build-android.sh', args: [apkOut] }],
     };
   }
-  if (app.id === 'whisker') {
+  if (app.id === 'whisker' || app.id === 'one') {
     return {
       steps: [{ cwd: dir, cmd: 'node', args: ['scripts/build-android.mjs', apkOut] }],
     };

@@ -41,3 +41,9 @@ apps/nsh/hosts/android/app/build/
 apps/nsh/hosts/android/app/libs/
 apps/nsh/hosts/android/app/src/main/assets/
 apps/nsh/hosts/android/local.properties
+
+# One
+apps/one/.one/
+apps/one/dist/
+apps/one/build/
+apps/one/src/shared/

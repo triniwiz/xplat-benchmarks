@@ -54,6 +54,13 @@ build_one() { # <app> <log> <dest> -> prints the built .app
         xcode_app "$ROOT/apps/lynx/hosts/ios/Hello-Lynx.xcworkspace" Hello-Lynx "$2" ;;
     native-ios*|ng-native)
       "$ROOT/apps/$1/scripts/build-ios.sh" 2> "$2" | tail -1 ;;
+    one)
+      local out="$ROOT/build/one-ios$SUFFIX"
+      rm -rf "$out"
+      local target="ios-simulator"
+      [ "$IOS_SDK" = iphoneos ] && target="ios"
+      (cd "$ROOT/apps/one" && PATH="$HOME/.local/bin:$PATH" one build --target "$target" --outdir "$out" > "$2" 2>&1) &&
+        find "$out" -maxdepth 3 -name '*.app' | head -1 ;;
     *) echo "unknown app $1" >&2; return 1 ;;
   esac
 }
