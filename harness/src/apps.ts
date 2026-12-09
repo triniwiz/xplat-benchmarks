@@ -343,6 +343,23 @@ export const APPS: readonly AppDef[] = [
       'list-scroll: Whisker `List`, which windows items in Rust under a ScrollView (it mounts and unmounts item subtrees; it does not recycle native views and has no item-type API); the List element is the sentinel.',
     ],
   },
+  {
+    id: 'nitro-ui',
+    title: 'NitroUI',
+    dir: 'apps/nitro-ui',
+    sharedDir: 'apps/nitro-ui/src/shared',
+    bundleId: { ios: 'org.xplatbench.nitroui', android: 'org.xplatbench.nitroui' },
+    androidActivity: '.MainActivity',
+    notes: [
+      'NitroUI 0.2.0: React 19.3 (React Compiler enabled) on Static Hermes (`shermes`) with C++ Lynx Starlight layout and native UIKit / Android Views, plus a local Nitro module (`BenchBridge`) for launch URLs, device info, and GC.',
+      'Painted: `NitroRendererHostConfig` runs `performLayout()` synchronously in `resetAfterCommit()` before `useLayoutEffect` fires; the 1 dp sentinel verifies `getFrame()` in `useLayoutEffect` (`layout` mark) and `requestAnimationFrame` (`Choreographer` on Android, `CADisplayLink` on iOS) ends the sample on the next frame. Both mounts and mutations update `useSyncExternalStore` inside `align()`\'s frame callback so React commits in that frame\'s microtask drain before `CALLBACK_TRAVERSAL` draws and the next `requestAnimationFrame` lands after draw (verified on Pixel 7: `styled-cards` M +64 ms, `insert-remove` M +31 ms after layout).',
+      'Borders: NitroUI only supports uniform `borderWidth`, so one-sided borders (`nested-chain`, `grid-dashboard`, `styled-cards` v3, `list-scroll`) use padding wrappers or 1 dp hairline divider views, as in DartNative.',
+      'grid-dashboard: flex-emulated, as in React Native (no CSS grid in NitroUI 0.2.0); table row names set `flexShrink: 1` so long names wrap inside the column.',
+      'text-flow: font sizes are SP on Android and pt on iOS; NitroUI `Label` has no `letterSpacing` prop, so paragraphs render without extra letter spacing. Two-line clamp uses `numberOfLines={2}` and `ellipsizeMode="tail"`.',
+      'styled-cards: v0 `boxShadow` is guarded by `Application.supportsShadows` (requires Android 12 / API 31+); v1 uses `maskedCorners`, v2 `linear-gradient` (0,0 to 1,1), v4 `opacity`/`rotate`/`scale`, v5 `overflow: hidden` clipping.',
+      'list-scroll: native recycling `List` (`RecyclerView` / `UICollectionView`) with `createListDataSource` and three typed renderers (`a`, `b`, `c`); the mount mark is the list container layout (`useLayoutEffect` + `getFrame()`), while native `applyPendingUpdates()` runs asynchronously (`handler.post` on Android, `queueMicrotask` on iOS).',
+    ],
+  },
 ];
 
 export function getApp(id: string): AppDef {

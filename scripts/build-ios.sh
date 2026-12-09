@@ -49,6 +49,11 @@ build_one() { # <app> <log> <dest> -> prints the built .app
         echo "$ROOT/apps/dartnative/build/ios/iphoneos/Runner.app" ;;
     react-native)
       xcode_app "$ROOT/apps/react-native/ios/XplatBenchRN.xcworkspace" XplatBenchRN "$2" ;;
+    nitro-ui)
+      (cd "$ROOT/apps/nitro-ui" && ([ -d node_modules ] || bun install) && bun run nitro-ui prepare) > "$2" 2>&1 &&
+      xcodebuild -project "$ROOT/apps/nitro-ui/ios/NitroUI.xcodeproj" -scheme NitroUI -configuration Release -sdk "$SDK" \
+        -destination "$DEST" -derivedDataPath "$DD/NitroUI" ${SIGN[@]+"${SIGN[@]}"} build >> "$2" 2>&1 &&
+      find "$DD/NitroUI/Build/Products/Release-$SDK" -maxdepth 1 -name '*.app' | head -1 ;;
     lynx)
       (cd "$ROOT/apps/lynx/bundle" && npm run build > "$2" 2>&1 && cp dist/main.lynx.bundle ../hosts/ios/main.lynx.bundle) &&
         xcode_app "$ROOT/apps/lynx/hosts/ios/Hello-Lynx.xcworkspace" Hello-Lynx "$2" ;;

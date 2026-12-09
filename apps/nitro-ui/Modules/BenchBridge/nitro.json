@@ -1,0 +1,22 @@
+{
+  "environment": "bare",
+  "cxxNamespace": [
+    "app",
+    "benchbridge"
+  ],
+  "apple": {
+    "moduleName": "BenchBridge"
+  },
+  "android": {
+    "namespace": [
+      "app",
+      "benchbridge"
+    ],
+    "cxxLibName": "BenchBridge"
+  },
+  "ignorePaths": [
+    "**/node_modules",
+    "**/.build",
+    "**/.swiftpm"
+  ]
+}
