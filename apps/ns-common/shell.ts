@@ -1,4 +1,4 @@
-import { Application, GridLayout, Label, ScrollView, StackLayout, type View } from '@nativescript/core';
+import { Application, GridLayout, Http, Label, ScrollView, StackLayout, type View } from '@nativescript/core';
 import { gc, now } from './clock';
 import { profileStart, profileStop } from './profile';
 import { nextFrames, waitPainted } from './frames';
@@ -86,6 +86,7 @@ export function startShell({ app, title, build, chrome = coreChrome(), diagnosti
   setStatus(`${app} · ready`);
 
   let current: Built | null = null;
+  type HttpFn = NonNullable<BenchAdapter['http']>;
   const adapter: BenchAdapter = {
     app,
     now,
@@ -94,6 +95,21 @@ export function startShell({ app, title, build, chrome = coreChrome(), diagnosti
     diagnostics,
     profileStart,
     profileStop,
+    async http(url, init) {
+      const fetchFn = (globalThis as unknown as { fetch?: HttpFn }).fetch;
+      if (typeof fetchFn === 'function') return fetchFn(url, init);
+      const res = await Http.request({
+        url,
+        method: init?.method ?? 'GET',
+        headers: init?.headers,
+        content: init?.body,
+      });
+      return {
+        ok: res.statusCode >= 200 && res.statusCode < 300,
+        status: res.statusCode,
+        json: async () => res.content?.toJSON(),
+      };
+    },
     align: () => nextFrames(1),
     async mount(f) {
       current = build(f);
@@ -101,7 +117,13 @@ export function startShell({ app, title, build, chrome = coreChrome(), diagnosti
       const painted = waitPainted(current.sentinel);
       chrome.setBody(current.root, current.placement);
       const attached = now();
-      return painted.then((t) => ({ ...t, marks: { built, attached, ...t.marks } }));
+      return painted.then((t) => {
+        const marks: Record<string, number> = { built, attached };
+        if (t.marks) {
+          for (const k of Object.keys(t.marks)) marks[k] = t.marks[k];
+        }
+        return { ...t, marks };
+      });
     },
     async mutate(_f, name) {
       const painted = waitPainted(current!.sentinel);

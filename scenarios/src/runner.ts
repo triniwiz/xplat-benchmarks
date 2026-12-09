@@ -30,6 +30,10 @@ export interface BenchAdapter {
   profileStart?(label: string): void;
   profileStop?(label: string): Promise<string | undefined> | string | undefined;
   log?(message: string): void;
+  http?(
+    url: string,
+    init?: { method?: string; headers?: Record<string, string>; body?: string },
+  ): Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
 }
 
 export interface RunStatus {
@@ -40,10 +44,8 @@ export interface RunStatus {
   label: string;
 }
 
-declare const fetch: (url: string, init?: object) => Promise<any>;
-declare const setTimeout: (fn: () => void, ms: number) => unknown;
-declare const clearTimeout: (id: unknown) => void;
-declare const console: { log(message: string): void };
+type HttpFn = NonNullable<BenchAdapter['http']>;
+const defaultHttp: HttpFn = (url, init) => (globalThis as unknown as { fetch: HttpFn }).fetch(url, init);
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -65,17 +67,17 @@ function withTimeout<T>(promise: Promise<T>, ms: number, what: string): Promise<
   });
 }
 
-async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
+async function getJson<T>(http: HttpFn, url: string): Promise<T> {
+  const res = await http(url);
   if (!res.ok) throw new Error(`GET ${url} → ${res.status}`);
   return (await res.json()) as T;
 }
 
-async function postJson(url: string, body: unknown, attempts = 4): Promise<void> {
+async function postJson(http: HttpFn, url: string, body: unknown, attempts = 4): Promise<void> {
   const payload = JSON.stringify(body);
   for (let i = 1; ; i++) {
     try {
-      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload });
+      const res = await http(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload });
       if (!res.ok) throw new Error(`POST ${url} → ${res.status}`);
       return;
     } catch (e) {
@@ -115,7 +117,8 @@ export async function runCase(
     onIteration?.(i);
     const measured = i >= plan.warmup;
 
-    const align = () => (adapter.align ? withTimeout(adapter.align(), plan.timeoutMs, `${label} align`) : undefined);
+    const alignFn = adapter.align;
+    const align = () => (alignFn ? withTimeout(alignFn(), plan.timeoutMs, `${label} align`) : undefined);
 
     await align();
     let t0 = adapter.now();
@@ -157,6 +160,7 @@ export async function runPlan(
   onStatus?: (s: RunStatus) => void,
 ): Promise<void> {
   const base = `http://${host}`;
+  const http = adapter.http ?? defaultHttp;
   const started = adapter.now();
   const status: RunStatus = { phase: 'fetching', caseIndex: 0, caseCount: 0, iteration: 0, label: '' };
   const update = (patch: Partial<RunStatus>) => onStatus?.(Object.assign(status, patch));
@@ -164,12 +168,12 @@ export async function runPlan(
 
   let plan: Plan;
   try {
-    plan = await getJson<Plan>(`${base}/plan?run=${encodeURIComponent(runId)}`);
+    plan = await getJson<Plan>(http, `${base}/plan?run=${encodeURIComponent(runId)}`);
     if (plan.protocol !== PROTOCOL_VERSION) {
       throw new Error(`protocol mismatch: app ${PROTOCOL_VERSION}, harness ${plan.protocol}`);
     }
     const info: RunInfo = { ...adapter.info(), runId, app: adapter.app, startedAt: Date.now() };
-    await postJson(`${base}/hello`, info);
+    await postJson(http, `${base}/hello`, info);
   } catch (e) {
     update({ phase: 'failed', label: String(e) });
     emit(adapter, 'ERROR', { runId, error: String(e) });
@@ -192,11 +196,12 @@ export async function runPlan(
       } finally {
         if (plan.profile) {
           try {
-            const content = await adapter.profileStop?.(label);
-            if (content) await postJson(`${base}/artifact`, { runId, name: `${label}.cpuprofile`, content } satisfies ArtifactMessage);
+            const stopFn = adapter.profileStop;
+            const content = stopFn ? await Promise.resolve(stopFn(label)) : undefined;
+            if (content) await postJson(http, `${base}/artifact`, { runId, name: `${label}.cpuprofile`, content } satisfies ArtifactMessage);
           } catch (e) {
             emit(adapter, 'ERROR', { runId, error: `profile ${label}: ${e}` });
-            await postJson(`${base}/artifact`, { runId, name: `${label}.error.txt`, content: String(e) } satisfies ArtifactMessage).catch(() => {});
+            await postJson(http, `${base}/artifact`, { runId, name: `${label}.error.txt`, content: String(e) } satisfies ArtifactMessage).catch(() => {});
           }
         }
       }
@@ -219,7 +224,7 @@ export async function runPlan(
     }
     emit(adapter, 'RESULT', result);
     try {
-      await postJson(`${base}/case`, result);
+      await postJson(http, `${base}/case`, result);
     } catch (e) {
       emit(adapter, 'ERROR', { runId, error: `post case: ${e}` });
     }
@@ -227,7 +232,8 @@ export async function runPlan(
 
   let diagnostics: Record<string, number> | undefined;
   try {
-    diagnostics = adapter.diagnostics ? await adapter.diagnostics() : undefined;
+    const diagFn = adapter.diagnostics;
+    diagnostics = diagFn ? await Promise.resolve(diagFn()) : undefined;
   } catch (e) {
     emit(adapter, 'ERROR', { runId, error: `diagnostics: ${e}` });
   }
@@ -235,7 +241,7 @@ export async function runPlan(
   update({ phase: ok ? 'done' : 'failed', label: lastError ?? 'done' });
   emit(adapter, 'DONE', done);
   try {
-    await postJson(`${base}/done`, done);
+    await postJson(http, `${base}/done`, done);
   } catch (e) {
     emit(adapter, 'ERROR', { runId, error: `post done: ${e}` });
   }
