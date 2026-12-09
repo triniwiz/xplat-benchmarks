@@ -17,7 +17,7 @@ This repo benchmarks layout performance and CSS support on deep and heavy layout
 | `ng-native` | Angular Native (Expo host) | running (iOS) |
 | `dartnative` | [DartNative](https://dartnative.com) 1.2: Flutter-style widgets in AOT Dart, rendered to UIKit / Android views with Yoga. Needs a licence key; see [apps/dartnative/README.md](apps/dartnative/README.md) | running (Android; iOS on a device only) |
 | `whisker` | [Whisker](https://whisker.rs) 0.18 (pre-alpha): Rust UI with signals and typed CSS, laid out by Taffy in Rust and rendered to Android views. Rust ports of the generator, hash and runner (`cargo test` checks the hashes) | running (Android) |
-| `nitro-ui` | [NitroUI](https://github.com/margelo/nitro-ui) 0.2.0: React 19.3 with React Compiler on Static Hermes (`shermes`), C++ Starlight layout and native UIKit / Android views | running (Android; iOS untested) |
+| `nitro-ui` | [NitroUI](https://github.com/margelo/nitro-ui) 0.4.0: React 19.3 with React Compiler on Static Hermes (`shermes`), C++ Starlight layout and native UIKit / Android views | running (Android; iOS untested) |
 | `ns-core-mason-perf` | `ns-core-mason` on a local masonkit build (`rebuild-mason.sh`), for A/B work on Mason itself | running |
 
 Native baselines, no framework and no JS. Each one ports the seeded generator, data hash and runner to Swift or Kotlin and builds every scenario by hand:
