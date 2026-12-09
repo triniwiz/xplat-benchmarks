@@ -29,7 +29,8 @@ export type AppId =
   | 'native-android-mason'
   | 'native-android-compose'
   | 'dartnative'
-  | 'whisker';
+  | 'whisker'
+  | 'one';
 
 export interface PlanCase {
   scenario: ScenarioId;

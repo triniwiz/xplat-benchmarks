@@ -343,6 +343,24 @@ export const APPS: readonly AppDef[] = [
       'list-scroll: Whisker `List`, which windows items in Rust under a ScrollView (it mounts and unmounts item subtrees; it does not recycle native views and has no item-type API); the List element is the sentinel.',
     ],
   },
+  {
+    id: 'one',
+    title: 'One',
+    dir: 'apps/one',
+    sharedDir: 'apps/one/src/shared',
+    paletteCss: true,
+    bundleId: { ios: 'org.xplatbench.one', android: 'org.xplatbench.one' },
+    androidActivity: 'dev.peach.core.PeachActivity',
+    notes: [
+      'One (onestack.dev) 3.2.1 standalone native engine: React compiled AOT via Bun/JSC onto One\'s C++20 layout/CSS/scene core (no React Native bridge or WebView).',
+      'Painted: Sentinel useLayoutEffect calls el.getBoundingClientRect() to flush synchronous C++ layout (marking `layout`), then resolves on the next requestAnimationFrame.',
+      'CSS: real CSS Grid with grid-template-areas for grid-dashboard, -webkit-line-clamp: 2 for text-flow, and native CSS box-shadow, linear-gradient, transform, per-corner border-radius, per-side borders, and overflow: hidden for styled-cards.',
+      'relayout-style: toggles a class on .tree-frame; One\'s indexed C++ CSS engine applies the `.restyled .tn` descendant selector directly.',
+      'list-scroll: UI.VirtualList from one/ui with estimatedRowHeight={72}; mount mark is the list container layout.',
+      'Launching: reads XPLATBENCH_URL on iOS via a minimal BenchEnv.swift PeachModule (for harness simctl/devicectl env launches) as well as One.Linking URL events.',
+      'Android build: `one check --target android` passes; `one build --target android` on published 3.2.1 awaits the Android runtime archive in the public pin manifest (or pass ONE_ANDROID_RUNTIME for `--runtime <dir>`).',
+    ],
+  },
 ];
 
 export function getApp(id: string): AppDef {
