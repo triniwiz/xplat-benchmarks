@@ -11,6 +11,7 @@ export const LOG_PREFIX = 'XPLATBENCH';
 
 export type AppId =
   | 'ns-core'
+  | 'ns-core-compiled'
   | 'ns-core-mason'
   | 'ns-core-mason-perf'
   | 'ns-angular-mason'

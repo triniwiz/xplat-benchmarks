@@ -17,7 +17,7 @@ const GROUPS: { id: Group; label: string }[] = [
 const shortTitle = (app: AppDef) => app.title.replace(/^NativeScript /, 'NS ');
 
 const groupOf = (app: AppDef): Group =>
-  app.id === 'ns-core' ? 'ns-core' : app.id.startsWith('ns-') ? 'ns-mason' : (app.id as Group);
+  app.id === 'ns-core' || app.id === 'ns-core-compiled' ? 'ns-core' : app.id.startsWith('ns-') ? 'ns-mason' : (app.id as Group);
 
 interface Bar {
   app: string;

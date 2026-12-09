@@ -6,6 +6,7 @@ const PACKAGES = [
   '@nativescript/ios',
   '@nativescript/android',
   '@nativescript/webpack',
+  '@nstudio/nativescript-compiler',
   '@triniwiz/nativescript-masonkit',
   '@angular/core',
   '@nativescript/angular',
@@ -23,5 +24,5 @@ module.exports = function benchVersions(appDir) {
 };
 
 module.exports.benchDefines = function benchDefines(appDir) {
-  return { __BENCH_VERSIONS__: JSON.stringify(module.exports(appDir)), __WINDOWS__: 'false' };
+  return { __BENCH_VERSIONS__: JSON.stringify(module.exports(appDir)), __WINDOWS__: 'false', __LINUX__: 'false' };
 };

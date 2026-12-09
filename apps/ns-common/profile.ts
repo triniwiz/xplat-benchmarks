@@ -1,15 +1,21 @@
 import { File, Folder, Utils, knownFolders } from '@nativescript/core';
 
-declare const __startCPUProfiler: undefined | ((name: string, intervalUs?: number) => void);
-declare const __stopCPUProfiler: undefined | ((name: string) => boolean);
+interface CpuProfilerHost {
+  __startCPUProfiler?: (name: string, intervalUs?: number) => void;
+  __stopCPUProfiler?: (name: string) => boolean;
+}
+
+const profilerHost = () => globalThis as unknown as CpuProfilerHost;
 
 export function profileStart(label: string): void {
-  if (typeof __startCPUProfiler === 'function') __startCPUProfiler(label, 200);
+  const start = profilerHost().__startCPUProfiler;
+  if (typeof start === 'function') start(label, 200);
 }
 
 export function profileStop(label: string): string | undefined {
-  if (typeof __stopCPUProfiler !== 'function') return undefined;
-  const stopped = __stopCPUProfiler(label) as unknown;
+  const stop = profilerHost().__stopCPUProfiler;
+  if (typeof stop !== 'function') return undefined;
+  const stopped = stop(label) as unknown;
   if (__APPLE__) return readIosProfile(label, stopped);
   if (!__ANDROID__) return undefined;
   const app = Utils.android.getApplicationContext() as android.content.Context;
