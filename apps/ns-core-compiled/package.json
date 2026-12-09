@@ -1,0 +1,23 @@
+{
+  "name": "ns-core-compiled",
+  "main": "app/app.ts",
+  "version": "1.0.0",
+  "private": true,
+  "nativescript": {
+    "compiler": {
+      "flavor": "core"
+    }
+  },
+  "dependencies": {
+    "@nativescript/core": "9.2.0-next.6"
+  },
+  "devDependencies": {
+    "@nativescript/types": "~9.1.4",
+    "@nativescript/webpack": "~5.0.43",
+    "@nstudio/nativescript-compiler": "9.2.0-alpha.42",
+    "typescript": "~5.9.0"
+  },
+  "scripts": {
+    "sync": "cd ../.. && npm run bench -- sync ns-core-compiled"
+  }
+}
