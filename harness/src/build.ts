@@ -33,7 +33,7 @@ interface Step {
 function steps(app: AppDef, platform: Platform, apkOut: string): { steps: Step[]; artifact?: string } {
   const dir = join(ROOT, app.dir);
   if (platform !== 'android') throw new Error('bench build: only --platform android is implemented so far');
-  if (app.id === 'ns-core-compiled') {
+  if (app.id === 'ns-core-compiled' || app.id === 'ns-core-mason-compiled') {
     return {
       steps: [{ cwd: dir, cmd: 'node', args: ['scripts/build-android.mjs', apkOut] }],
     };

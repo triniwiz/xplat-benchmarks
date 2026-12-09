@@ -1,0 +1,29 @@
+--- a/style.ts
++++ b/style.ts
+@@ -1598,7 +1598,7 @@
+ export type InheritedTextProperty = keyof typeof INHERITED_TEXT_STATE;
+ 
+ export class Style {
+-  private view_: View;
++  private view_: any;
+   // Fetched on first use; see loadBuffer.
+   private _sv: DataView | undefined;
+   private _i8: Int8Array | undefined;
+@@ -1625,7 +1625,7 @@
+   private _borderRadiusCss: string | null | undefined;
+   private _appleStyle: MasonStyle | undefined;
+ 
+-  static fromView(view: View, nativeView): Style {
++  static fromView(view: any, nativeView): Style {
+     const ret = new Style();
+     ret.view_ = view;
+     ret.nativeView = nativeView;
+@@ -2230,7 +2230,7 @@
+     this.syncStyle();
+   }
+ 
+-  get view(): View {
++  get view(): any {
+     return this.view_;
+   }
+ 
